@@ -15,7 +15,7 @@
     "lint": "prettier --check .",
     "test:unit": "vitest",
     "login": "node ./scripts/login.js",
-    "test": "npm run test:unit -- --run"
+    "test": "pnpm run test:unit -- --run"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.8",
@@ -44,6 +44,6 @@
   "dependencies": {
     "firebase": "^11.9.1",
     "zod": "^3.25.67",
-    "@cadence/api-client": "*"
+    "@cadence/api-client": "workspace:*"
   }
 }

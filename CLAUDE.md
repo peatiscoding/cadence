@@ -8,55 +8,49 @@ Cadence is a configurable project management tool with Firebase/Firestore backen
 
 ## Development Commands
 
-This project uses **npm workspaces** for monorepo management. You can run commands from the root directory.
+This project uses **pnpm workspaces** for monorepo management. You can run commands from the root directory.
 
 ### Root-level Commands
-- `npm run dev` - Start web development server
-- `npm run build` - Build all workspaces (web + functions)
-- `npm run build:web` - Build web frontend only
-- `npm run build:functions` - Build functions only
-- `npm run test` - Run tests in all workspaces
-- `npm run test:web` - Run web tests only
-- `npm run check` - Type check web frontend
-- `npm run lint` - Run linting on all workspaces
-- `npm run format` - Format code in all workspaces
-- `npm run deploy` - Build and deploy everything to Firebase
-- `npm run deploy:web` - Build and deploy web frontend only
-- `npm run deploy:functions` - Build and deploy functions only
-- `npm run serve:functions` - Start Firebase emulators
-- `npm run clean` - Clean all node_modules and build artifacts
-- `npm run install:all` - Install dependencies for all workspaces
+- `pnpm dev` - Start web development server
+- `pnpm build` - Build all workspaces (web + functions)
+- `pnpm build:web` - Build web frontend only
+- `pnpm build:functions` - Build functions only
+- `pnpm test` - Run tests in all workspaces
+- `pnpm test:web` - Run web tests only
+- `pnpm check` - Type check web frontend
+- `pnpm lint` - Run linting on all workspaces
+- `pnpm format` - Format code in all workspaces
+- `pnpm deploy` - Build and deploy everything to Firebase
+- `pnpm deploy:web` - Build and deploy web frontend only
+- `pnpm deploy:functions` - Build and deploy functions only
+- `pnpm serve:functions` - Start Firebase emulators
+- `pnpm clean` - Clean all node_modules and build artifacts
+- `pnpm install` - Install dependencies for all workspaces
 
-### Web Frontend (SvelteKit) - Workspace Commands
-- `npm run dev --workspace=web` - Start development server
-- `npm run build --workspace=web` - Build for production  
-- `npm run preview --workspace=web` - Preview production build
-- `npm run test --workspace=web` - Run all tests
-- `npm run test:unit --workspace=web` - Run unit tests with Vitest (interactive mode)
-- `npm run test:unit -- --run --workspace=web` - Run unit tests once
-- `npm run check --workspace=web` - Type check with svelte-check
-- `npm run lint --workspace=web` - Check code formatting with Prettier
-- `npm run format --workspace=web` - Format code with Prettier
+### Workspace Filter Commands
+- `pnpm --filter web dev` - Start development server
+- `pnpm --filter web build` - Build for production
+- `pnpm --filter web preview` - Preview production build
+- `pnpm --filter web test` - Run all tests
+- `pnpm --filter web test:unit` - Run unit tests with Vitest (interactive mode)
+- `pnpm --filter web test:unit -- --run` - Run unit tests once
+- `pnpm --filter web check` - Type check with svelte-check
+- `pnpm --filter web lint` - Check code formatting with Prettier
+- `pnpm --filter web format` - Format code with Prettier
 
-### Firebase Functions - Workspace Commands
-- `npm run build --workspace=functions` - Compile TypeScript
-- `npm run serve --workspace=functions` - Start Firebase emulators
-- `npm run deploy --workspace=functions` - Deploy to Firebase
-- `npm run logs --workspace=functions` - View function logs
+### Firebase Functions - Filter Commands
+- `pnpm --filter functions build` - Compile TypeScript
+- `pnpm --filter functions serve` - Start Firebase emulators
+- `pnpm --filter functions deploy` - Deploy to Firebase
+- `pnpm --filter functions logs` - View function logs
 
-### Shared Utilities - Workspace Commands
-- `npm run build --workspace=shared` - Compile TypeScript shared utilities
-- `npm run build:watch --workspace=shared` - Watch mode compilation
-- `npm run type-check --workspace=shared` - Type check without compilation
-- `npm run test --workspace=shared` - Run Jest tests
-- `npm run test:watch --workspace=shared` - Run tests in watch mode
-- `npm run format --workspace=shared` - Format code with Prettier
-
-### Legacy Commands (still work)
-- `cd web && npm run dev` - Start development server
-- `cd web && npm run build` - Build for production  
-- `cd functions && npm run build` - Compile TypeScript
-- `cd functions && npm run serve` - Start Firebase emulators
+### Shared Utilities - Filter Commands
+- `pnpm --filter shared build` - Compile TypeScript shared utilities
+- `pnpm --filter shared build:watch` - Watch mode compilation
+- `pnpm --filter shared type-check` - Type check without compilation
+- `pnpm --filter shared test` - Run Jest tests
+- `pnpm --filter shared test:watch` - Run tests in watch mode
+- `pnpm --filter shared format` - Format code with Prettier
 
 ## Architecture
 

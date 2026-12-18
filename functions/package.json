@@ -3,9 +3,9 @@
   "scripts": {
     "build": "tsup",
     "build:watch": "tsup --watch",
-    "serve": "export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/../.cred/credential.json && npm run build && firebase emulators:start --only functions",
-    "shell": "npm run build && firebase functions:shell",
-    "start": "npm run shell",
+    "serve": "export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/../.cred/credential.json && pnpm run build && firebase emulators:start --only functions",
+    "shell": "pnpm run build && firebase functions:shell",
+    "start": "pnpm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
     "test": "jest",

@@ -1,0 +1,5 @@
+packages:
+  - web
+  - functions
+  - shared
+  - api-client

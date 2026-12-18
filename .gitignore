@@ -3,6 +3,7 @@ web/src/firebase.config.js
 functions/firebase-debug.log
 functions/lib
 node_modules
+pnpm-debug.log*
 shared/dist
 *.tsbuildinfo
 .firebase
