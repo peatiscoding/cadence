@@ -20,7 +20,6 @@ export interface Impls {
   workflowEngineFactory: WorkflowFactory
 }
 
-// This is where we choose out implementations
 export const impls: Impls = (() => {
   const authProvider = FirebaseAuthenticationProvider.shared()
   const firestore = FirestoreWorkflowCardStorage.shared()

@@ -9,3 +9,5 @@ shared/dist
 .firebase
 api-client/dist
 firebase-debug.log
+/web/.next
+/web/build

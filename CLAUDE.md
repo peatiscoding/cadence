@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Cadence is a configurable project management tool with Firebase/Firestore backend and Svelte frontend. The system uses file-based workflow configurations to create customizable Kanban-style boards with cards that move through defined statuses.
+Cadence is a configurable project management tool with Firebase/Firestore backend and Next.js (React) frontend. The system uses file-based workflow configurations to create customizable Kanban-style boards with cards that move through defined statuses.
 
 ## Development Commands
 
@@ -27,16 +27,10 @@ This project uses **pnpm workspaces** for monorepo management. You can run comma
 - `pnpm clean` - Clean all node_modules and build artifacts
 - `pnpm install` - Install dependencies for all workspaces
 
-### Workspace Filter Commands
-- `pnpm --filter web dev` - Start development server
-- `pnpm --filter web build` - Build for production
-- `pnpm --filter web preview` - Preview production build
-- `pnpm --filter web test` - Run all tests
-- `pnpm --filter web test:unit` - Run unit tests with Vitest (interactive mode)
-- `pnpm --filter web test:unit -- --run` - Run unit tests once
-- `pnpm --filter web check` - Type check with svelte-check
-- `pnpm --filter web lint` - Check code formatting with Prettier
-- `pnpm --filter web format` - Format code with Prettier
+### Web Frontend Commands (Next.js)
+- `pnpm --filter cadence dev` - Start development server
+- `pnpm --filter cadence build` - Build for production (static export to `web/build`)
+- `pnpm --filter cadence start` - Start production server
 
 ### Firebase Functions - Filter Commands
 - `pnpm --filter functions build` - Compile TypeScript
@@ -55,12 +49,19 @@ This project uses **pnpm workspaces** for monorepo management. You can run comma
 ## Architecture
 
 ### Project Structure
-- `/web` - SvelteKit frontend with TailwindCSS v4
+- `/web` - Next.js SPA frontend (React, TailwindCSS v4, shadcn/ui)
 - `/functions` - Firebase Functions backend (TypeScript)
 - `/shared` - Shared TypeScript utilities and logic (used by both web and functions)
+- `/api-client` - API client for Firebase Functions
 - `/prompts` - Project requirements and specifications
 - `firestore.rules` - Firestore security rules
 - `firestore.indexes.json` - Database indexes
+
+### Web Frontend Routes (SPA — query param based, no dynamic segments)
+- `/` - Dashboard (activities + statistics)
+- `/workflows` - Workflow list
+- `/workflows/board?workflowId=x` - Kanban board
+- `/workflows/configure?workflowId=x` - Workflow configuration viewer
 
 ### Core Concepts
 The application revolves around **Cards** that move through configurable **Workflows**:
@@ -77,17 +78,12 @@ The application revolves around **Cards** that move through configurable **Workf
 /workflows/<workflow-id>/logs/<log-id> = Audit logs
 ```
 
-### Testing Setup
-- Vitest with dual test environments: browser (Playwright) and Node.js
-- Client tests: `.svelte.test.ts` files run in browser environment for component testing
-- Server tests: `.test.ts` files run in Node.js environment
-- Test configuration splits client and server tests automatically
-
 ## Key Technologies
-- Frontend: Svelte 5, SvelteKit, TailwindCSS v4, TypeScript
+- Frontend: Next.js 15, React 19, TailwindCSS v4, shadcn/ui, TypeScript
+- Flow Diagram: @xyflow/react (React Flow) + dagre for auto-layout
 - Backend: Firebase Functions, Firestore
-- Testing: Vitest, Playwright
-- Build: Vite
+- Build: Next.js static export (`output: 'export'`, `distDir: 'build'`)
+- Hosting: Firebase Hosting (SPA rewrite to index.html)
 
 ## UI Style Guide
 
@@ -114,129 +110,15 @@ class="hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 hover:-t
 **Note:** Always include both light and dark mode variants for border colors.
 
 ### Modal Design
-For consistent modal dialogs throughout the application:
+Use shadcn/ui `Dialog` component (Radix UI) for all modals. Escape key and backdrop click handled automatically.
 
-**Standard Modal Pattern:**
-```html
-<!-- Modal Backdrop -->
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onclick={closeModal}>
-  <!-- Modal Container -->
-  <div class="mx-4 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white shadow-xl dark:bg-gray-800">
-    <!-- Modal Header -->
-    <div class="flex items-center justify-between border-b border-gray-200 p-6 dark:border-gray-700">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Modal Title</h2>
-      <button class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200">
-        <!-- Close icon -->
-      </button>
-    </div>
-    
-    <!-- Modal Content -->
-    <div class="p-6">
-      <!-- Content goes here -->
-    </div>
-    
-    <!-- Modal Footer -->
-    <div class="flex justify-end gap-3 border-t border-gray-200 p-6 dark:border-gray-700">
-      <button class="rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-        Cancel
-      </button>
-      <button class="rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
-        Save Changes
-      </button>
-    </div>
-  </div>
-</div>
-```
+### Keyboard Shortcuts
+Use `useEffect` with `window.addEventListener('keydown', handler)` and cleanup in return. Guard against input focus and modal state before handling shortcuts.
 
-**Components:**
-- **Backdrop:** `fixed inset-0 z-50 bg-black bg-opacity-50` - Full screen overlay with 50% opacity
-- **Container:** `max-h-[90vh] max-w-4xl overflow-y-auto` - Responsive with scrollable content
-- **Header:** Consistent border, padding, and close button positioning
-- **Footer:** Right-aligned buttons with consistent spacing and colors
-- **Buttons:** Cancel (gray) and primary action (blue) with hover states
+### Component Library
+UI components live in `web/src/components/ui/` (shadcn/ui pattern). Available: Button, Card, Badge, Dialog, Input, Textarea, Label, Select, Tabs, Separator, ScrollArea.
 
-**Usage Examples:**
-- Configuration modals (workflow settings)
-- Form dialogs
-- Confirmation dialogs
-- Content editing modals
-
-**Interaction:**
-- Click backdrop to close (implement `closeModal` handler)
-- **Escape key support required** - All modals must be dismissible with the Escape key
-- Focus management for accessibility
-- Add `tabindex="-1"` to modal backdrop for keyboard focus
-- Add `onkeydown={handleKeydown}` event handler for escape key detection
-
-## Keyboard Shortcuts and Event Handling
-
-### Global Keyboard Shortcuts
-For application-wide keyboard shortcuts that work regardless of focus, use `window.addEventListener` in component lifecycle:
-
-**Global Shortcut Pattern:**
-```javascript
-import { onMount } from 'svelte'
-
-onMount(() => {
-  // Global keyboard event handler
-  const handleGlobalKeydown = (event: KeyboardEvent) => {
-    // Handle escape key for modals
-    if (event.key === 'Escape') {
-      if (showConfigModal) {
-        handleCancel()
-      } else if (showCardFormModal) {
-        closeCardFormModal()
-      }
-      return
-    }
-    
-    // Only handle global shortcuts when no modal is open and no input is focused
-    if (showConfigModal || showCardFormModal) return
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
-      return
-
-    // Application shortcuts
-    if (event.key === 'n' || event.key === 'N') {
-      event.preventDefault()
-      openCardFormModal()
-    } else if (event.key === 'c' || event.key === 'C') {
-      event.preventDefault()
-      openConfigModal()
-    }
-  }
-
-  // Register global keyboard listener
-  window.addEventListener('keydown', handleGlobalKeydown)
-
-  // Always clean up on component destroy
-  return () => {
-    window.removeEventListener('keydown', handleGlobalKeydown)
-  }
-})
-```
-
-**Key Guidelines:**
-- Use `window.addEventListener('keydown', handler)` for global shortcuts
-- Always clean up with `window.removeEventListener` in onMount return function
-- Check for modal states and input focus to prevent conflicts
-- Use `event.preventDefault()` to prevent default browser behavior
-- Test for both uppercase and lowercase key variants
-
-### Input Focus Management
-For auto-focusing form inputs when modals open:
-
-```javascript
-import { onMount } from 'svelte'
-
-onMount(() => {
-  const titleInput = document.getElementById('title') as HTMLInputElement
-  if (titleInput) {
-    titleInput.focus()
-  }
-})
-```
-
-**Note:** This pattern works better than element-level `onkeydown` handlers because:
-- Works globally regardless of which element has focus
-- No need for `tabindex="-1"` on containers
-- More predictable behavior across the application
+### Path Aliases
+- `@/*` → `web/src/*`
+- `@cadence/shared/*` → `shared/src/*`
+- `@cadence/api-client` → `api-client/src/index.ts`

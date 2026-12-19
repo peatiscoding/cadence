@@ -1,7 +1,6 @@
 import type { IWorkflowCardEntry } from '@cadence/shared/types'
 import type { FirestoreDataConverter } from 'firebase/firestore'
 
-// Firestore data converter for IWorkflowCardEntry
 export const workflowCardConverter: FirestoreDataConverter<IWorkflowCardEntry> = {
   toFirestore(card: IWorkflowCardEntry): any {
     return card
@@ -9,7 +8,7 @@ export const workflowCardConverter: FirestoreDataConverter<IWorkflowCardEntry> =
   fromFirestore(snapshot): IWorkflowCardEntry {
     const _d = snapshot.data()
     return {
-      workflowId: '', // Will be set by the calling method
+      workflowId: '',
       workflowCardId: snapshot.id,
       title: _d.title || '',
       description: _d.description || '',

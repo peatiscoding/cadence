@@ -4,7 +4,7 @@ import type {
   ActivityLog,
   StatusStats
 } from '@cadence/shared/types'
-import type { ILiveUpdateChange, ILiveUpdateListenerBuilder } from '$lib/models/live-update'
+import type { ILiveUpdateChange, ILiveUpdateListenerBuilder } from '@/lib/models/live-update'
 import type {
   IWorkflowCardStorage,
   IWorkflowConfigurationDynamicStorage,
@@ -32,7 +32,7 @@ import {
 import { CadenceAPIClient } from '@cadence/api-client'
 import { getAuth } from 'firebase/auth'
 import { WORKFLOWS, CARDS, STATS, PER_STATUS, ACTIVITIES } from '@cadence/shared/models/firestore'
-import { app } from '../../firebase-app'
+import { app } from '@/lib/firebase/app'
 import { USE_SERVER_TIMESTAMP } from '../constant'
 import { workflowCardConverter } from './workflow-card.converter'
 import { workflowConfigurationConverter } from './workflow-configuration.converter'
@@ -68,9 +68,6 @@ export class FirestoreWorkflowCardStorage
     return new FirestoreWorkflowCardStorage(db, collectionKeys)
   }
 
-  /**
-   * Reference maker
-   */
   private get rf() {
     const {
       WORKFLOWS: PATH_WORKFLOWS,
@@ -96,7 +93,6 @@ export class FirestoreWorkflowCardStorage
     }
   }
 
-  //
   private constructor(
     private readonly fs: Firestore,
     public readonly collectionKeys: ICollectionKeys
@@ -107,15 +103,9 @@ export class FirestoreWorkflowCardStorage
   }
 
   async createCard(workflowId: string, author: string, payload: any): Promise<string> {
-    // Use API client to create card instead of direct Firestore access
     const auth = getAuth()
     const client = new CadenceAPIClient({}, auth)
-
-    const result = await client.createCard({
-      workflowId,
-      payload
-    })
-
+    const result = await client.createCard({ workflowId, payload })
     return result.cardId
   }
 
@@ -125,16 +115,9 @@ export class FirestoreWorkflowCardStorage
     author: string,
     payload: any
   ): Promise<string> {
-    // Use API client to create card with specific ID
     const auth = getAuth()
     const client = new CadenceAPIClient({}, auth)
-
-    const result = await client.createCard({
-      workflowId,
-      cardId,
-      payload
-    })
-
+    const result = await client.createCard({ workflowId, cardId, payload })
     return result.cardId
   }
 
@@ -154,21 +137,14 @@ export class FirestoreWorkflowCardStorage
         updated[k] = serverTimestamp()
       }
     })
-
     await updateDoc(this.rf.WORKFLOW_CARD(this.fs, workflowId, workflowCardId), updated)
   }
 
   async transitCard(workflowId: string, workflowCardId: string, payload: any): Promise<void> {
-    // Use API client for transit instead of direct onCall
     const auth = getAuth()
     const client = new CadenceAPIClient({}, auth)
-
     const res = await client.transitWorkflowItem({
-      destinationContext: {
-        ...payload,
-        workflowId,
-        workflowCardId
-      }
+      destinationContext: { ...payload, workflowId, workflowCardId }
     })
     console.info('TRANSITION RESULT:', res)
   }
@@ -178,7 +154,6 @@ export class FirestoreWorkflowCardStorage
     const docSnap = await getDoc(ref)
     if (docSnap.exists()) {
       const card = docSnap.data()
-      // Set the workflowId which couldn't be set in the converter
       card.workflowId = workflowId
       return card
     }
@@ -202,7 +177,6 @@ export class FirestoreWorkflowCardStorage
       }
       return c
     }
-    //
     const o: ILiveUpdateListenerBuilder<IWorkflowCardEntry> = {
       map: (transformer) => {
         transformers.push(transformer as any)
@@ -220,12 +194,8 @@ export class FirestoreWorkflowCardStorage
           return observer(
             changes.docChanges().map((c): ILiveUpdateChange<IWorkflowCardEntry> => {
               const convertedData = c.doc.data()
-              // Set the workflowId which couldn't be set in the converter
               convertedData.workflowId = workflowId
-              return applyTransformers({
-                type: c.type,
-                data: convertedData
-              })
+              return applyTransformers({ type: c.type, data: convertedData })
             })
           )
         })
@@ -236,17 +206,14 @@ export class FirestoreWorkflowCardStorage
   }
 
   async deleteCard(workflowId: string, workflowCardId: string): Promise<void> {
-    const ref = this.rf.WORKFLOW_CARD(this.fs, workflowId, workflowCardId)
-    await deleteDoc(ref)
+    await deleteDoc(this.rf.WORKFLOW_CARD(this.fs, workflowId, workflowCardId))
   }
 
   async loadConfig(workflowId: string): Promise<WorkflowConfiguration> {
     const ref = this.rf.WORKFLOW_CONFIGURATION(this.fs, workflowId)
     const docSnap = await getDoc(ref)
     if (docSnap.exists()) {
-      const config = docSnap.data()
-      // Set the workflowId which couldn't be set in the converter
-      return config
+      return docSnap.data()
     }
     throw new Error(`Unable to retrieve configuration ${workflowId}`)
   }
@@ -261,32 +228,21 @@ export class FirestoreWorkflowCardStorage
   }> {
     const workflowsRef = this.rf.WORKFLOWS(this.fs)
     const querySnapshot = await getDocs(workflowsRef)
-
     const workflows: Array<WorkflowConfiguration & { workflowId: string }> = []
-
     querySnapshot.forEach((doc) => {
       if (doc.exists()) {
-        // Convert the document data to Configuration using the converter
         const configData = workflowConfigurationConverter.fromFirestore(doc)
-
-        workflows.push({
-          ...configData,
-          workflowId: doc.id
-        })
+        workflows.push({ ...configData, workflowId: doc.id })
       }
     })
-
     return { workflows }
   }
 
   async deleteConfig(firstWorkflowId: string, ...otherWorkflowIds: string[]): Promise<void> {
     const allWorkflowIds = [firstWorkflowId, ...otherWorkflowIds]
-
-    // Delete all workflow configurations in parallel
     await Promise.all(
       allWorkflowIds.map(async (workflowId) => {
-        const ref = this.rf.WORKFLOW_CONFIGURATION(this.fs, workflowId)
-        await deleteDoc(ref)
+        await deleteDoc(this.rf.WORKFLOW_CONFIGURATION(this.fs, workflowId))
       })
     )
   }
@@ -304,7 +260,6 @@ export class FirestoreWorkflowCardStorage
       }
       return c
     }
-
     const o: ILiveUpdateListenerBuilder<ActivityLog> = {
       map: (transformer) => {
         transformers.push(transformer as any)
@@ -321,10 +276,7 @@ export class FirestoreWorkflowCardStorage
         const unsubscribe = onSnapshot(q, (changes) => {
           return observer(
             changes.docChanges().map((c): ILiveUpdateChange<ActivityLog> => {
-              return applyTransformers({
-                type: c.type,
-                data: c.doc.data() as ActivityLog
-              })
+              return applyTransformers({ type: c.type, data: c.doc.data() as ActivityLog })
             })
           )
         })
@@ -334,25 +286,14 @@ export class FirestoreWorkflowCardStorage
     return o
   }
 
-  /**
-   *  Query workflow stats (raw objects) from Persistent storage
-   *
-   *  @returns all available StatusStats per 'status'
-   */
   async getWorkflowStats(workflowId: string): Promise<Record<string, StatusStats | null>> {
     const statsCollection = this.rf.STATS_PER_STATUSES(this.fs, workflowId)
     const snapshot = await getDocs(statsCollection)
-
     const stats: Record<string, StatusStats | null> = {}
     snapshot.forEach((doc) => {
       const data = doc.data()
-      if (data) {
-        stats[doc.id] = data as StatusStats
-      } else {
-        stats[doc.id] = null
-      }
+      stats[doc.id] = data ? (data as StatusStats) : null
     })
-
     return stats
   }
 
@@ -360,8 +301,6 @@ export class FirestoreWorkflowCardStorage
     workflowIds: string[]
   ): Promise<Record<string, Record<string, StatusStats | null>>> {
     const allStats: Record<string, Record<string, StatusStats | null>> = {}
-
-    // Fetch stats for each workflow in parallel
     await Promise.all(
       workflowIds.map(async (workflowId) => {
         try {
@@ -372,9 +311,6 @@ export class FirestoreWorkflowCardStorage
         }
       })
     )
-
     return allStats
   }
-
-  // ------------------------------- PRIVATE ------------------------------------ //
 }

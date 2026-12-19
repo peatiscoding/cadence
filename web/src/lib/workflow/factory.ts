@@ -1,5 +1,5 @@
-import type { IWorkflowCardStorage, IWorkflowConfigurationStorage } from '$lib/persistent/interface'
-import type { IAuthenticationProvider } from '$lib/authentication/interface'
+import type { IWorkflowCardStorage, IWorkflowConfigurationStorage } from '@/lib/persistent/interface'
+import type { IAuthenticationProvider } from '@/lib/authentication/interface'
 import type { IWorkflowCardEngine } from './interface'
 
 import { WorkflowCardEngine } from './workflow-card-engine'
@@ -19,9 +19,6 @@ export class WorkflowFactory {
     protected readonly authProvider: IAuthenticationProvider
   ) {}
 
-  /**
-   * Get a workflow engine
-   */
   getWorkflowEngine(workflowKey: string): IWorkflowCardEngine {
     const configuration = this.configStore.loadConfig(workflowKey)
     const engine = new WorkflowCardEngine(

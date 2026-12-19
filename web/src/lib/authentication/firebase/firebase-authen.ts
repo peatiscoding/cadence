@@ -10,8 +10,8 @@ import {
   onAuthStateChanged
 } from 'firebase/auth'
 
-import { app } from '../../firebase-app'
-import { UserDirectory } from '../../users/directory'
+import { app } from '@/lib/firebase/app'
+import { UserDirectory } from '@/lib/users/directory'
 
 const _helpers = {
   mapFirebaseUserToSession(user: User): ICurrentSession {
@@ -65,17 +65,13 @@ export class FirebaseAuthenticationProvider implements IAuthenticationProvider {
   onAuthStateChanged(callback: (user: ICurrentSession | null) => void): () => void {
     return onAuthStateChanged(this.auth, async (user) => {
       if (user && user.uid) {
-        // Provision user document when authenticated
         try {
           await UserDirectory.provisionCurrentUser()
         } catch (error) {
           console.warn('Failed to provision user on auth state change:', error)
-          // Don't block auth flow if provisioning fails
         }
-
         callback(_helpers.mapFirebaseUserToSession(user))
       } else {
-        // Clear cache when user logs out
         UserDirectory.clearCache()
         callback(null)
       }
