@@ -2,15 +2,22 @@
 
 import { useEffect, useState } from 'react'
 import type { WorkflowConfiguration } from '@cadence/shared/types'
+import { useAuth } from '@/components/layout/auth-provider'
 import { impls } from '@/lib/impls'
 
 export function useWorkflowList() {
+  const { user } = useAuth()
   const [workflows, setWorkflows] = useState<Array<WorkflowConfiguration & { workflowId: string }>>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [isDynamic, setIsDynamic] = useState(false)
 
   useEffect(() => {
+    if (!user) {
+      setWorkflows([])
+      setLoading(false)
+      return
+    }
     let cancelled = false
     async function load() {
       try {
@@ -30,7 +37,7 @@ export function useWorkflowList() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [user])
 
   return { workflows, loading, error, isDynamic }
 }

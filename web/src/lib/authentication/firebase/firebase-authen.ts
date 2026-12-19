@@ -36,15 +36,21 @@ export class FirebaseAuthenticationProvider implements IAuthenticationProvider {
   }
 
   async getCurrentUid(): Promise<string> {
-    if (this.auth.currentUser && this.auth.currentUser.uid) {
-      return this.auth.currentUser.uid
+    const user = this.auth.currentUser ?? await new Promise<User | null>((resolve) => {
+      const unsub = onAuthStateChanged(this.auth, (u) => { unsub(); resolve(u) })
+    })
+    if (user?.uid) {
+      return user.uid
     }
-    throw new Error(`UID cannot be retreived`)
+    throw new Error(`UID cannot be retrieved`)
   }
 
   async getCurrentSession(): Promise<ICurrentSession> {
-    if (this.auth.currentUser) {
-      return _helpers.mapFirebaseUserToSession(this.auth.currentUser)
+    const user = this.auth.currentUser ?? await new Promise<User | null>((resolve) => {
+      const unsub = onAuthStateChanged(this.auth, (u) => { unsub(); resolve(u) })
+    })
+    if (user) {
+      return _helpers.mapFirebaseUserToSession(user)
     }
     throw new Error(`Session cannot be retrieved`)
   }

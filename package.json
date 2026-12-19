@@ -1,18 +1,18 @@
 {
   "name": "cadence-monorepo",
   "version": "1.0.0",
-  "description": "Cadence - A configurable project management tool with Firebase/Firestore backend and Svelte frontend",
+  "description": "Cadence - A configurable project management tool with Firebase/Firestore backend and Next.js frontend",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter web dev",
+    "dev": "pnpm --filter cadence dev",
     "build": "pnpm -r --if-present run build",
-    "build:web": "pnpm --filter web build",
+    "build:web": "pnpm --filter cadence build",
     "build:functions": "pnpm --filter functions build",
     "build:shared": "pnpm --filter shared build",
     "build:api-client": "pnpm --filter api-client build",
     "test": "pnpm -r --if-present run test",
-    "test:web": "pnpm --filter web test",
-    "check": "pnpm --filter web check",
+    "test:web": "pnpm --filter cadence test",
+    "check": "pnpm --filter cadence check",
     "lint": "pnpm -r --if-present run lint",
     "format": "pnpm -r --if-present run format",
     "validate:workflows": "pnpm --filter shared validate:workflows",
@@ -26,7 +26,8 @@
   "keywords": [
     "workflow",
     "project-management", 
-    "svelte",
+    "nextjs",
+    "react",
     "firebase",
     "kanban"
   ],
